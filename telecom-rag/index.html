@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Telecom Doc Intelligence</title>
+<style>
+  body { font-family: sans-serif; max-width: 800px; margin: 60px auto; padding: 0 20px; background: #0e1117; color: #fafafa; }
+  h1 { color: #4fc3f7; }
+  input { width: 100%; padding: 12px; font-size: 16px; border-radius: 8px; border: 1px solid #333; background: #1e1e2e; color: #fff; box-sizing: border-box; }
+  button { margin-top: 10px; padding: 10px 24px; background: #4fc3f7; color: #000; border: none; border-radius: 8px; font-size: 15px; cursor: pointer; }
+  #answer { margin-top: 24px; background: #1e1e2e; padding: 20px; border-radius: 8px; line-height: 1.7; white-space: pre-wrap; }
+  details { margin-top: 16px; }
+  summary { cursor: pointer; color: #4fc3f7; font-size: 14px; }
+  .chunk { background: #2a2a3e; padding: 12px; border-radius: 6px; margin-top: 8px; font-size: 13px; color: #ccc; }
+  .spinner { display: none; margin-top: 16px; color: #aaa; }
+</style>
+</head>
+<body>
+  <h1>📡 Telecom Document Intelligence</h1>
+  <p style="color:#aaa">RAG pipeline over Ericsson 5G whitepapers</p>
+  <input type="text" id="question" placeholder="e.g. What is the impact of 5G on enterprise industries?" />
+  <br>
+  <button onclick="askQuestion()">Ask</button>
+  <div class="spinner" id="spinner">⏳ Retrieving and generating answer...</div>
+  <div id="answer"></div>
+  <details id="sources" style="display:none">
+    <summary>📄 View retrieved source chunks</summary>
+    <div id="chunks"></div>
+  </details>
+
+<script>
+async function askQuestion() {
+  const q = document.getElementById("question").value.trim();
+  if (!q) return;
+  document.getElementById("answer").innerText = "";
+  document.getElementById("chunks").innerHTML = "";
+  document.getElementById("sources").style.display = "none";
+  document.getElementById("spinner").style.display = "block";
+
+  const res = await fetch("/ask", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({question: q})
+  });
+  const data = await res.json();
+  document.getElementById("spinner").style.display = "none";
+  document.getElementById("answer").innerText = data.answer;
+  document.getElementById("sources").style.display = "block";
+  data.sources.forEach((chunk, i) => {
+    document.getElementById("chunks").innerHTML +=
+      `<div class="chunk"><strong>Source ${i+1}</strong><br>${chunk}</div>`;
+  });
+}
+
+document.getElementById("question").addEventListener("keydown", e => {
+  if (e.key === "Enter") askQuestion();
+});
+</script>
+</body>
+</html>
